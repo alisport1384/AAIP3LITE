@@ -6,7 +6,10 @@
 - [x] Local reasoning fallback and translation interfaces created.
 - [x] Search, RAG, tools, citations, and evaluator interfaces created.
 - [x] Security and API-mode documentation created.
-- [ ] Android SDK build and emulator/device test.
-- [ ] Validate small GGUF and translation model filenames/licenses.
+- [x] Android SDK build and unit tests.
+- [x] arm64 and armeabi-v7a native libraries packaged.
+- [x] Persistent model storage, download status, and GGUF import.
+- [ ] Emulator/device test on a physical phone.
+- [ ] Validate translation model quality and license for production.
 - [ ] Produce signed APK/AAB.
 - [ ] Add remote API implementation after the API exists.

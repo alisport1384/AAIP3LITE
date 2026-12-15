@@ -1,4 +1,3 @@
-# AAIP3LITE
 # AAIP3LITE Android Hybrid
 
 Android-first hybrid client for the AAIP3 reasoning, search, RAG, translation and evaluation pipeline.
@@ -34,13 +33,13 @@ GitHub Actions builds these ABIs as separate jobs and uploads separate APK artif
 
 The workflow is `.github/workflows/build-android.yml`. It runs on pushes to `main`, pull requests, and manual dispatch.
 
-The current app has no native libraries, so the two ABI APKs can be byte-identical. They become meaningfully different when a native `llama.cpp` runtime is added.
+The local AAR contains native `llama.cpp` libraries for both ABIs. The arm64 APK uses the 4B model; the armeabi-v7a APK uses the smaller 1.5B compatibility model.
 
 The project does not contain model weights or secrets. Copy `local.properties.example` to `local.properties` only for local development and never commit it.
 
 ## Architecture
 
-See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/API_MODE.md`, and `docs/TESTING.md`.
+See `docs/ARCHITECTURE.md`, `docs/MODEL_MANAGEMENT.md`, `docs/BUILD_AND_RELEASE.md`, `docs/TROUBLESHOOTING.md`, `docs/SECURITY.md`, `docs/API_MODE.md`, and `docs/TESTING.md`.
 
 The delivery plan is available in `docs/DELIVERY_PLAN.md` and `docs/DELIVERY_CHECKLIST.md`.
 
