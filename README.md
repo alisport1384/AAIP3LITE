@@ -1,1 +1,35 @@
 # AAIP3LITE
+# AAIP3LITE Android Hybrid
+
+Android-first hybrid client for the AAIP3 reasoning, search, RAG, translation and evaluation pipeline.
+
+## V1 scope
+
+- Local lightweight reasoning runtime with a deterministic fallback.
+- Local Persian/English translation adapter.
+- Tavily search with SearXNG configured/discovery fallback.
+- Local JSONL RAG with approval and retrieval.
+- Restricted allowlisted tools; no arbitrary Bash.
+- Citation preservation and deterministic quality checks.
+- API mode is designed as a provider swap for V2 and is not required for V1.
+
+## Build
+
+Requirements: JDK 17, Android SDK 35, and Gradle 8.9 or newer.
+
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
+
+The project does not contain model weights or secrets. Copy `local.properties.example` to `local.properties` only for local development and never commit it.
+
+## Architecture
+
+See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/API_MODE.md`, and `docs/TESTING.md`.
+
+The delivery plan is available in `docs/DELIVERY_PLAN.md` and `docs/DELIVERY_CHECKLIST.md`.
+
+## Model policy
+
+The default runtime is intentionally lightweight and runs without a model download. A production build can plug a validated GGUF model into `LocalModelRuntime`; candidate models and size limits belong in `docs/MODEL_MANIFEST.json`, not in the APK.

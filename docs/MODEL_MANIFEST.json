@@ -1,0 +1,38 @@
+{
+  "version": "aaip3lite-model-v1",
+  "policy": "No model weights are bundled in the APK.",
+  "reasoning_candidates": [
+    {
+      "name": "Qwen3-0.6B",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "use": "minimum-size fallback",
+      "status": "validate filename and license before production"
+    },
+    {
+      "name": "Qwen3-1.7B",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "use": "recommended Android compromise",
+      "status": "validate filename and license before production"
+    }
+  ],
+  "translation_candidates": [
+    {
+      "name": "Helsinki-NLP/opus-mt-fa-en",
+      "runtime": "ONNX Runtime Mobile or TFLite",
+      "use": "Persian to English"
+    },
+    {
+      "name": "Helsinki-NLP/opus-mt-en-fa",
+      "runtime": "ONNX Runtime Mobile or TFLite",
+      "use": "English to Persian"
+    }
+  ],
+  "limits": {
+    "min_tested_ram_gb": 4,
+    "recommended_ram_gb": 8,
+    "max_context_tokens": 2048,
+    "max_model_download_gb": 3
+  }
+}

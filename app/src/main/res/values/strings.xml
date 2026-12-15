@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">AAIP3LITE</string>
+    <string name="run_agent">Run AAIP3</string>
+    <string name="translate">Translate locally</string>
+    <string name="search">Search web</string>
+    <string name="retrieve_rag">Retrieve RAG</string>
+    <string name="status">Status</string>
+</resources>
