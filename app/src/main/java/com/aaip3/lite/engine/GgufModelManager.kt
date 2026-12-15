@@ -11,6 +11,7 @@ data class ModelSpec(
     val url: String,
     val filename: String,
     val minBytes: Long,
+    val approxBytes: Long,
 )
 
 class GgufModelManager(
@@ -100,6 +101,7 @@ class GgufModelManager(
             url = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
             filename = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
             minBytes = 2_300_000_000L,
+            approxBytes = 2_381_000_000L,
         )
 
         val ARMV7_MODEL = ModelSpec(
@@ -107,6 +109,7 @@ class GgufModelManager(
             url = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
             filename = "qwen2.5-1.5b-instruct-q4_k_m.gguf",
             minBytes = 1_000_000_000L,
+            approxBytes = 1_065_000_000L,
         )
     }
 }

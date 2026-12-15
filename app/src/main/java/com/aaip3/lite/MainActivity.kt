@@ -3,10 +3,12 @@ package com.aaip3.lite
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +20,7 @@ import com.aaip3.lite.model.SearchSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private lateinit var graph: AppGraph
@@ -27,6 +30,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searxUrl: EditText
     private lateinit var output: TextView
     private lateinit var status: TextView
+    private lateinit var downloadProgress: ProgressBar
+    private lateinit var downloadStatus: TextView
+    private var downloadStartedAt = 0L
     private val importModelLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importModel(uri)
     }
@@ -68,6 +74,17 @@ class MainActivity : AppCompatActivity() {
             importModelLauncher.launch(arrayOf("*/*"))
         })
         root.addView(button("Model status") { showModelStatus() })
+        downloadProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            isIndeterminate = true
+        }
+        root.addView(downloadProgress)
+        downloadStatus = TextView(this).apply {
+            typeface = Typeface.MONOSPACE
+            setTextIsSelectable(true)
+            text = modelStatusText()
+        }
+        root.addView(downloadStatus)
         root.addView(label("Output"))
         output = TextView(this).apply {
             typeface = Typeface.MONOSPACE
@@ -119,13 +136,12 @@ class MainActivity : AppCompatActivity() {
     private fun runAgent() {
         val query = question.text.toString()
         val selectedLanguage = language.text.toString().ifBlank { "fa" }
-        runIo("Preparing local model (first run downloads about 2.4 GB)...") {
+        beginDownload()
+        runIo("Preparing local model...", onError = { showModelError(it) }) {
             graph.modelManager.ensureModel { downloaded, total ->
-                val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
-                runOnUiThread {
-                    output.text = "Downloading local model: $percent%"
-                }
+                updateDownloadProgress(downloaded, total)
             }
+            showModelReady()
             renderTrace(graph.coordinator().run(query, selectedLanguage, true))
         }
         refreshStatus()
@@ -167,39 +183,107 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun downloadModel() {
-        runIo("Checking local model...") {
+        beginDownload()
+        runIo("Checking local model...", onError = { showModelError(it) }) {
             graph.modelManager.ensureModel { downloaded, total ->
-                val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
-                runOnUiThread {
-                    output.text = "Downloading local model: $percent%"
-                }
+                updateDownloadProgress(downloaded, total)
             }
+            showModelReady()
             "Model is saved at:\n${graph.modelManager.modelFile.absolutePath}\n\n" +
                 "Size: ${graph.modelManager.modelFile.length()} bytes"
         }
-        showModelStatus()
     }
 
     private fun importModel(uri: Uri) {
-        runIo("Importing GGUF from device storage...") {
+        runIo("Importing GGUF from device storage...", onError = { showModelError(it) }) {
             val file = graph.modelManager.importFrom(uri, contentResolver)
+            showModelReady()
             "Imported model:\n${file.absolutePath}\n\nSize: ${file.length()} bytes"
         }
-        showModelStatus()
     }
 
     private fun showModelStatus() {
-        runIo("Reading model status...") {
-            graph.modelManager.status().entries.joinToString("\n") { (key, value) -> "$key: $value" }
+        downloadStatus.text = modelStatusText()
+    }
+
+    private fun modelStatusText(): String {
+        val modelStatus = graph.modelManager.status()
+        return buildString {
+            appendLine("Model: ${graph.modelManager.spec.displayName}")
+            appendLine("First download: about ${formatBytes(graph.modelManager.spec.approxBytes)}")
+            appendLine("Status: ${if (modelStatus["present"] == true) "saved and ready" else "not downloaded"}")
+            appendLine("Saved path: ${graph.modelManager.modelFile.absolutePath}")
+            append("Saved size: ${formatBytes(graph.modelManager.modelFile.length())}")
         }
     }
 
-    private fun runIo(progress: String, action: suspend () -> String) {
+    private fun beginDownload() {
+        downloadStartedAt = SystemClock.elapsedRealtime()
+        downloadProgress.isIndeterminate = true
+        downloadProgress.progress = 0
+        downloadStatus.text = "Starting download...\nModel: ${graph.modelManager.spec.displayName}\n" +
+            "First download: about ${formatBytes(graph.modelManager.spec.approxBytes)}"
+    }
+
+    private fun updateDownloadProgress(downloaded: Long, total: Long) {
+        val elapsedSeconds = ((SystemClock.elapsedRealtime() - downloadStartedAt) / 1000f).coerceAtLeast(0.1f)
+        val bytesPerSecond = downloaded / elapsedSeconds
+        val remainingSeconds = if (total > downloaded && bytesPerSecond > 0) {
+            ((total - downloaded) / bytesPerSecond).toLong()
+        } else {
+            null
+        }
+        runOnUiThread {
+            val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
+            downloadProgress.isIndeterminate = total <= 0
+            downloadProgress.progress = percent
+            downloadStatus.text = buildString {
+                appendLine("Downloading ${graph.modelManager.spec.displayName}...")
+                appendLine("${formatBytes(downloaded)} / ${formatBytes(total)} ($percent%)")
+                appendLine("Speed: ${formatBytes(bytesPerSecond.toLong())}/s")
+                appendLine("Remaining: ${formatEta(remainingSeconds)}")
+                append("Saved to: ${graph.modelManager.modelFile.parent}")
+            }
+        }
+    }
+
+    private fun showModelReady() {
+        runOnUiThread {
+            downloadProgress.isIndeterminate = false
+            downloadProgress.progress = 100
+            downloadStatus.text = modelStatusText()
+        }
+    }
+
+    private fun showModelError(error: Throwable) {
+        runOnUiThread {
+            downloadProgress.isIndeterminate = false
+            downloadProgress.progress = 0
+            downloadStatus.text = "Model operation failed:\n${error.javaClass.simpleName}: ${error.message.orEmpty()}"
+        }
+    }
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes >= 1_000_000_000 -> String.format(Locale.US, "%.2f GB", bytes / 1_000_000_000.0)
+        bytes >= 1_000_000 -> String.format(Locale.US, "%.1f MB", bytes / 1_000_000.0)
+        bytes >= 1_000 -> String.format(Locale.US, "%.1f KB", bytes / 1_000.0)
+        else -> "$bytes B"
+    }
+
+    private fun formatEta(seconds: Long?): String =
+        if (seconds == null) "calculating..." else "${seconds / 60}m ${seconds % 60}s"
+
+    private fun runIo(
+        progress: String,
+        onError: ((Throwable) -> Unit)? = null,
+        action: suspend () -> String,
+    ) {
         lifecycleScope.launch {
             output.text = progress
             try {
                 output.text = withContext(Dispatchers.IO) { action() }
             } catch (error: Exception) {
+                onError?.invoke(error)
                 output.text = "Error: ${error.javaClass.simpleName}: ${error.message.orEmpty()}"
             }
         }
