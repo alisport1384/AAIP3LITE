@@ -22,6 +22,19 @@ Requirements: JDK 17, Android SDK 35, and Gradle 8.9 or newer.
 ./gradlew :app:assembleDebug
 ```
 
+## ABI builds
+
+GitHub Actions builds these ABIs as separate jobs and uploads separate APK artifacts:
+
+```bash
+./gradlew :app:assembleDebug -PtargetAbi=arm64-v8a
+./gradlew :app:assembleDebug -PtargetAbi=armeabi-v7a
+```
+
+The workflow is `.github/workflows/build-android.yml`. It runs on pushes to `main`, pull requests, and manual dispatch.
+
+The current app has no native libraries, so the two ABI APKs can be byte-identical. They become meaningfully different when a native `llama.cpp` runtime is added.
+
 The project does not contain model weights or secrets. Copy `local.properties.example` to `local.properties` only for local development and never commit it.
 
 ## Architecture

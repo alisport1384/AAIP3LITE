@@ -33,6 +33,20 @@ android {
     }
 
     testOptions.unitTests.isReturnDefaultValues = true
+
+    splits {
+        abi {
+            val targetAbi = providers.gradleProperty("targetAbi").orNull
+            isEnable = true
+            reset()
+            if (targetAbi.isNullOrBlank()) {
+                include("arm64-v8a", "armeabi-v7a")
+            } else {
+                include(targetAbi)
+            }
+            isUniversalApk = false
+        }
+    }
 }
 
 dependencies {
