@@ -1,6 +1,7 @@
 package com.aaip3.lite
 
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -8,6 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.aaip3.lite.model.AgentTrace
@@ -25,6 +27,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searxUrl: EditText
     private lateinit var output: TextView
     private lateinit var status: TextView
+    private val importModelLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importModel(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +62,12 @@ class MainActivity : AppCompatActivity() {
         root.addView(button("Retrieve RAG") { retrieveRag() })
         root.addView(button("Save settings") { saveSettings() })
         root.addView(button("Status") { refreshStatus() })
+        root.addView(label("Local model"))
+        root.addView(button("Download / verify model") { downloadModel() })
+        root.addView(button("Import GGUF from device") {
+            importModelLauncher.launch(arrayOf("*/*"))
+        })
+        root.addView(button("Model status") { showModelStatus() })
         root.addView(label("Output"))
         output = TextView(this).apply {
             typeface = Typeface.MONOSPACE
@@ -152,6 +163,34 @@ class MainActivity : AppCompatActivity() {
             } catch (error: Exception) {
                 status.text = "Status error: ${error.message}"
             }
+        }
+    }
+
+    private fun downloadModel() {
+        runIo("Checking local model...") {
+            graph.modelManager.ensureModel { downloaded, total ->
+                val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
+                runOnUiThread {
+                    output.text = "Downloading local model: $percent%"
+                }
+            }
+            "Model is saved at:\n${graph.modelManager.modelFile.absolutePath}\n\n" +
+                "Size: ${graph.modelManager.modelFile.length()} bytes"
+        }
+        showModelStatus()
+    }
+
+    private fun importModel(uri: Uri) {
+        runIo("Importing GGUF from device storage...") {
+            val file = graph.modelManager.importFrom(uri, contentResolver)
+            "Imported model:\n${file.absolutePath}\n\nSize: ${file.length()} bytes"
+        }
+        showModelStatus()
+    }
+
+    private fun showModelStatus() {
+        runIo("Reading model status...") {
+            graph.modelManager.status().entries.joinToString("\n") { (key, value) -> "$key: $value" }
         }
     }
 

@@ -31,12 +31,16 @@ class SettingsStore(context: Context) {
 class AppGraph(context: Context) {
     val settings = SettingsStore(context)
     val translation = LocalTranslationEngine()
-    val modelManager = GgufModelManager(context)
+    val isArm64: Boolean = Build.SUPPORTED_ABIS.contains("arm64-v8a")
+    val modelManager = GgufModelManager(
+        context,
+        if (isArm64) GgufModelManager.ARM64_MODEL else GgufModelManager.ARMV7_MODEL,
+    )
     val reasoning = LocalReasoningEngine(
-        if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) {
+        if (isArm64) {
             LlamaCppModelRuntime(modelManager)
         } else {
-            FallbackModelRuntime()
+            LlamaCppModelRuntime(modelManager)
         },
     )
     val rag = LocalJsonlRagStore(File(context.filesDir, "knowledge.jsonl"))

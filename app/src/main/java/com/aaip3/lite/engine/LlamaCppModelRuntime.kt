@@ -8,7 +8,7 @@ import dev.ffmpegkit.llama.LlamaModel
 class LlamaCppModelRuntime(
     private val modelManager: GgufModelManager,
 ) : LocalModelRuntime {
-    override val name: String = "llama.cpp-qwen3-4b-instruct-q4"
+    override val name: String = "llama.cpp-${modelManager.spec.displayName}"
 
     private var model: LlamaModel? = null
 
