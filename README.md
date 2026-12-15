@@ -5,7 +5,7 @@ Android-first hybrid client for the AAIP3 reasoning, search, RAG, translation an
 
 ## V1 scope
 
-- Local `llama.cpp` runtime with Qwen3-0.6B Q4 and a deterministic fallback for unsupported ABIs.
+- Local `llama.cpp` runtime with Qwen3-4B-Instruct Q4 and a deterministic fallback for unsupported ABIs.
 - Local Persian/English translation adapter.
 - Tavily search with SearXNG configured/discovery fallback.
 - Local JSONL RAG with approval and retrieval.
@@ -45,4 +45,4 @@ The delivery plan is available in `docs/DELIVERY_PLAN.md` and `docs/DELIVERY_CHE
 
 ## Model policy
 
-The default arm64 runtime downloads `Qwen3-0.6B-Q4_K_M.gguf` (about 397 MB) on first use and runs it through `llama.cpp`. The 32-bit `armeabi-v7a` build has no native llama.cpp library and uses the deterministic fallback. Candidate models and size limits belong in `docs/MODEL_MANIFEST.json`, not in the APK.
+The default arm64 runtime downloads `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (about 2.4 GB) on first use and runs it through `llama.cpp`. This model is large enough to answer Persian questions coherently; use a Wi-Fi connection for the first run. The 32-bit `armeabi-v7a` build has no native llama.cpp library and uses the deterministic fallback. Candidate models and size limits belong in `docs/MODEL_MANIFEST.json`, not in the APK.

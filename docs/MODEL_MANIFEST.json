@@ -2,8 +2,8 @@
   "version": "aaip3lite-model-v1",
   "policy": "No model weights are bundled in the APK.",
   "selected": {
-    "reasoning": "unsloth/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf",
-    "approx_size_bytes": 396705472,
+    "reasoning": "unsloth/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "approx_size_bytes": 2381000000,
     "runtime": "dev.ffmpegkit-maintained:llama-android:0.1.1",
     "abi": "arm64-v8a"
   },

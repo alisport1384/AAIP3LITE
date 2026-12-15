@@ -8,7 +8,7 @@ import dev.ffmpegkit.llama.LlamaModel
 class LlamaCppModelRuntime(
     private val modelManager: GgufModelManager,
 ) : LocalModelRuntime {
-    override val name: String = "llama.cpp-qwen3-0.6b-q4"
+    override val name: String = "llama.cpp-qwen3-4b-instruct-q4"
 
     private var model: LlamaModel? = null
 
@@ -29,7 +29,7 @@ class LlamaCppModelRuntime(
             model = loaded,
             prompt = buildPrompt(prompt),
             systemPrompt = SYSTEM_PROMPT,
-            maxTokens = 256,
+            maxTokens = 320,
         )
         return cleanOutput(result.text)
     }

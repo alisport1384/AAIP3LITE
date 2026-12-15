@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
     private fun runAgent() {
         val query = question.text.toString()
         val selectedLanguage = language.text.toString().ifBlank { "fa" }
-        runIo("Preparing local model (first run downloads about 397 MB)...") {
+        runIo("Preparing local model (first run downloads about 2.4 GB)...") {
             graph.modelManager.ensureModel { downloaded, total ->
                 val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
                 runOnUiThread {

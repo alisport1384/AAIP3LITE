@@ -56,8 +56,8 @@ class GgufModelManager(context: Context) {
 
     companion object {
         const val MODEL_URL =
-            "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
-        const val MODEL_FILENAME = "Qwen3-0.6B-Q4_K_M.gguf"
-        const val MIN_MODEL_BYTES = 390_000_000L
+            "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+        const val MODEL_FILENAME = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+        const val MIN_MODEL_BYTES = 2_300_000_000L
     }
 }
