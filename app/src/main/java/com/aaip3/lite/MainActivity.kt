@@ -108,53 +108,55 @@ class MainActivity : AppCompatActivity() {
     private fun runAgent() {
         val query = question.text.toString()
         val selectedLanguage = language.text.toString().ifBlank { "fa" }
-        lifecycleScope.launch {
-            output.text = "Running local pipeline..."
-            val result = withContext(Dispatchers.IO) {
-                graph.coordinator().run(query, selectedLanguage, true)
-            }
-            output.text = renderTrace(result)
-            refreshStatus()
+        runIo("Running local pipeline...") {
+            renderTrace(graph.coordinator().run(query, selectedLanguage, true))
         }
+        refreshStatus()
     }
 
     private fun translate() {
         val text = question.text.toString()
         val target = if (language.text.toString().equals("fa", true)) "en" else "fa"
         val source = if (target == "en") "fa" else "en"
-        lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                graph.translation.translate(text, source, target)
-            }
-            output.text = "Local translation (${result.engine})\n\n${result.text}"
+        runIo("Translating locally...") {
+            val result = graph.translation.translate(text, source, target)
+            "Local translation (${result.engine})\n\n${result.text}"
         }
     }
 
     private fun search() {
         val query = question.text.toString()
-        lifecycleScope.launch {
-            output.text = "Searching..."
-            val result = withContext(Dispatchers.IO) {
-                graph.searchProvider().search(query, 5)
-            }
-            output.text = renderSources(result)
+        runIo("Searching...") {
+            renderSources(graph.searchProvider().search(query, 5))
         }
     }
 
     private fun retrieveRag() {
         val query = question.text.toString()
-        lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                graph.rag.retrieve(query, 8, true)
-            }
-            output.text = renderKnowledge(result)
+        runIo("Retrieving local knowledge...") {
+            renderKnowledge(graph.rag.retrieve(query, 8, true))
         }
     }
 
     private fun refreshStatus() {
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) { graph.coordinator().status() }
-            status.text = result.entries.joinToString("\n") { (key, value) -> "$key: $value" }
+            try {
+                val result = withContext(Dispatchers.IO) { graph.coordinator().status() }
+                status.text = result.entries.joinToString("\n") { (key, value) -> "$key: $value" }
+            } catch (error: Exception) {
+                status.text = "Status error: ${error.message}"
+            }
+        }
+    }
+
+    private fun runIo(progress: String, action: () -> String) {
+        lifecycleScope.launch {
+            output.text = progress
+            try {
+                output.text = withContext(Dispatchers.IO) { action() }
+            } catch (error: Exception) {
+                output.text = "Error: ${error.javaClass.simpleName}: ${error.message.orEmpty()}"
+            }
         }
     }
 

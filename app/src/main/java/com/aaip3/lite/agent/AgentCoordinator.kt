@@ -20,7 +20,17 @@ class AgentCoordinator(
         val normalized = question.trim()
         require(normalized.isNotEmpty()) { "question cannot be empty" }
         val query = if (language == "fa") translation.translate(normalized, "fa", "en").text else normalized
-        val sources = if (liveSearch) search.search(query, 5) else emptyList()
+        var searchBackend = search.name
+        val sources = if (liveSearch) {
+            try {
+                search.search(query, 5)
+            } catch (error: Exception) {
+                searchBackend = "${search.name} unavailable"
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
         val knowledge = rag.retrieve(query, 5, false)
         val toolResults = listOf(
             tools.execute("rag_retrieve", mapOf("query" to query)),
@@ -45,7 +55,7 @@ class AgentCoordinator(
             language = language,
             answer = finalAnswer,
             plan = "1. Translate query if needed. 2. Search and retrieve RAG. 3. Generate a grounded answer. 4. Preserve source URLs.",
-            searchBackend = search.name,
+            searchBackend = searchBackend,
             sources = sources,
             knowledge = knowledge,
             tools = toolResults,

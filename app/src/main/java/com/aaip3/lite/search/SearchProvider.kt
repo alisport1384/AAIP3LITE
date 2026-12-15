@@ -79,9 +79,15 @@ class FallbackSearchProvider(
     private val primary: SearchProvider?,
     private val secondary: SearchProvider?,
 ) : SearchProvider {
-    override val name: String = "fallback"
+    override val name: String = when {
+        primary != null && secondary != null -> "fallback"
+        primary != null -> primary.name
+        secondary != null -> secondary.name
+        else -> "none"
+    }
 
     override fun search(query: String, limit: Int): List<SearchSource> {
+        if (primary == null && secondary == null) return emptyList()
         val firstError = try {
             primary?.search(query, limit)?.takeIf { it.isNotEmpty() }?.let { return it }
             null
