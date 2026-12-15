@@ -17,4 +17,4 @@ All providers implement small interfaces so V2 can replace the local implementat
 
 The V1 `LocalTranslationEngine` is intentionally deterministic and lightweight. It is a safety fallback, not a claim of production translation quality. Add a dedicated ONNX/TFLite translation adapter behind the same interface when a model has been validated.
 
-The reasoning runtime is also pluggable. `FallbackModelRuntime` keeps the app functional without downloading a large model; a production GGUF runtime can implement `LocalModelRuntime` and be selected by model manifest.
+The reasoning runtime is pluggable. On arm64 devices, `LlamaCppModelRuntime` downloads a GGUF model on first use and runs it through `llama.cpp`. On unsupported ABIs, `FallbackModelRuntime` keeps the app functional without native inference.

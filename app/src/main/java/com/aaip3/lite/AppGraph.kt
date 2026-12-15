@@ -1,8 +1,12 @@
 package com.aaip3.lite
 
 import android.content.Context
+import android.os.Build
 import com.aaip3.lite.agent.AgentCoordinator
+import com.aaip3.lite.engine.FallbackModelRuntime
+import com.aaip3.lite.engine.GgufModelManager
 import com.aaip3.lite.engine.LocalReasoningEngine
+import com.aaip3.lite.engine.LlamaCppModelRuntime
 import com.aaip3.lite.rag.LocalJsonlRagStore
 import com.aaip3.lite.search.FallbackSearchProvider
 import com.aaip3.lite.search.SearxngSearchProvider
@@ -27,7 +31,14 @@ class SettingsStore(context: Context) {
 class AppGraph(context: Context) {
     val settings = SettingsStore(context)
     val translation = LocalTranslationEngine()
-    val reasoning = LocalReasoningEngine()
+    val modelManager = GgufModelManager(context)
+    val reasoning = LocalReasoningEngine(
+        if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) {
+            LlamaCppModelRuntime(modelManager)
+        } else {
+            FallbackModelRuntime()
+        },
+    )
     val rag = LocalJsonlRagStore(File(context.filesDir, "knowledge.jsonl"))
     val tools = ToolRouter(rag, translation)
 

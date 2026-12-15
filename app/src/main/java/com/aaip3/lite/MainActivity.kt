@@ -108,7 +108,13 @@ class MainActivity : AppCompatActivity() {
     private fun runAgent() {
         val query = question.text.toString()
         val selectedLanguage = language.text.toString().ifBlank { "fa" }
-        runIo("Running local pipeline...") {
+        runIo("Preparing local model (first run downloads about 397 MB)...") {
+            graph.modelManager.ensureModel { downloaded, total ->
+                val percent = if (total > 0) (downloaded * 100 / total).toInt() else 0
+                runOnUiThread {
+                    output.text = "Downloading local model: $percent%"
+                }
+            }
             renderTrace(graph.coordinator().run(query, selectedLanguage, true))
         }
         refreshStatus()
@@ -149,7 +155,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun runIo(progress: String, action: () -> String) {
+    private fun runIo(progress: String, action: suspend () -> String) {
         lifecycleScope.launch {
             output.text = progress
             try {

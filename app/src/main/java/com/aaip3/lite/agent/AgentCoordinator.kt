@@ -16,7 +16,7 @@ class AgentCoordinator(
     private val rag: RagStore,
     private val tools: ToolRouter,
 ) {
-    fun run(question: String, language: String = "fa", liveSearch: Boolean = true): AgentTrace {
+    suspend fun run(question: String, language: String = "fa", liveSearch: Boolean = true): AgentTrace {
         val normalized = question.trim()
         require(normalized.isNotEmpty()) { "question cannot be empty" }
         val query = if (language == "fa") translation.translate(normalized, "fa", "en").text else normalized
@@ -42,13 +42,13 @@ class AgentCoordinator(
         )
         val answer = reasoning.generate(
             AgentPrompt(
-                question = query,
-                language = "en",
+                question = normalized,
+                language = language,
                 context = sources,
                 knowledge = knowledge,
             ),
         )
-        val finalAnswer = if (language == "fa") translation.translate(answer, "en", "fa").text else answer
+        val finalAnswer = answer
         val citations = sources.map { it.url }.distinct()
         return AgentTrace(
             question = normalized,
